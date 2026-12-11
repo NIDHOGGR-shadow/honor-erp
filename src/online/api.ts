@@ -147,7 +147,13 @@ export type Company = {
   currency: string;
   role: string;
   timezone: string;
-  storefront_content?: { heading?: string; introduction?: string; collection_heading?: string };
+  storefront_content?: {
+    heading?: string;
+    introduction?: string;
+    collection_heading?: string;
+    whatsapp_number?: string;
+    whatsapp_enabled?: boolean;
+  };
 };
 export type Me = {
   id: string;

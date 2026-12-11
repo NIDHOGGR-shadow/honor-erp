@@ -6,10 +6,11 @@ type Props = {
   products: Product[];
   busy: boolean;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onWhatsAppSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onProducts: () => void;
 };
 
-export function HonorOnlineStoreSettings({ company, products, busy, onSubmit, onProducts }: Props) {
+export function HonorOnlineStoreSettings({ company, products, busy, onSubmit, onWhatsAppSubmit, onProducts }: Props) {
   const published = products.filter(p => p.published);
   const withoutImage = published.filter(p => !p.image_url);
   const unpriced = published.filter(p => p.price_minor <= 0);
@@ -49,6 +50,24 @@ export function HonorOnlineStoreSettings({ company, products, busy, onSubmit, on
         </form>
       </section>
       <div>
+        <section className="online-panel honor-store-settings-panel">
+          <h3>WhatsApp enquiries</h3>
+          <p>Add your business number with the country code. Enable enquiries when you're ready for customers to message you from product pages.</p>
+          <form key={company.id + JSON.stringify(company.storefront_content)} className="honor-store-settings-form" onSubmit={onWhatsAppSubmit}>
+            <label>Business WhatsApp number
+              <input type="tel" name="whatsapp_number" autoComplete="off" maxLength={32} defaultValue={company.storefront_content?.whatsapp_number ? "+" + company.storefront_content.whatsapp_number : ""} className="online-input" />
+            </label>
+            <label className="honor-store-settings-checkbox">
+              <input type="checkbox" name="whatsapp_enabled" defaultChecked={company.storefront_content?.whatsapp_enabled === true} />
+              Enable WhatsApp enquiries
+            </label>
+            <button type="submit" disabled={busy} className="honor-button">Save WhatsApp settings</button>
+          </form>
+        </section>
+        <section className="online-panel honor-store-settings-panel">
+          <h3>Online payments</h3>
+          <p>Contact Samuel when your business is ready to set up online payments.</p>
+        </section>
         <section className="online-panel honor-store-settings-panel">
           <h3>Product photos and prices</h3>
           <p>Select a device in Products, check its picture, add its real price and save. Only staff-approved products are shown for sale.</p>

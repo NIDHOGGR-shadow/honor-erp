@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   MapPin,
+  MessageCircle,
   Minus,
   Package,
   Plus,
@@ -106,6 +107,13 @@ export default function Storefront({
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = items.reduce((sum, p) => sum + p.price_minor * cart[p.id], 0);
   const selected = products.find((p) => p.id === route.product);
+  const whatsappNumber = catalogue?.company.storefront_content?.whatsapp_number;
+  const whatsappEnquiry = !preview && selected && selected.available > 0 &&
+    whatsappNumber && /^[1-9]\d{7,14}$/.test(whatsappNumber)
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+      `Hi Honor, I'd like to buy ${selected.name} (SKU ${selected.sku}). Is it available for collection?`,
+    )}`
+    : null;
 
   const loadCatalogue = useCallback(async () => {
     if (!configured || preview) return;
@@ -784,6 +792,11 @@ export default function Storefront({
                     >
                       View cart <ArrowRight size={16} />
                     </button>
+                    {whatsappEnquiry && (
+                      <a className="online-secondary" href={whatsappEnquiry}>
+                        <MessageCircle size={16} aria-hidden="true" /> Enquire on WhatsApp
+                      </a>
+                    )}
                   </div>
                   <p className="mt-6 border-t border-zinc-100 pt-5 text-sm leading-6 text-zinc-500">
                     Adding to your cart does not hold stock. Availability and

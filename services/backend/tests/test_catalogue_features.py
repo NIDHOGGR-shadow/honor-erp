@@ -109,3 +109,30 @@ def test_admin_content_changes_reach_the_customer_catalogue_and_are_audited(env)
     env["client"].post("/api/v1/auth/login", json={"email": "staff@example.test", "password": PASSWORD})
     assert env["client"].put("/api/v1/company/storefront-content", json=content).status_code == 403
 
+
+def test_whatsapp_contact_requires_admin_and_explicit_enablement(env):
+    client = env["client"]
+    settings = "/api/v1/company/storefront-whatsapp"
+
+    def public_content():
+        return client.get("/api/v1/storefront/test-shop").json()["company"]["storefront_content"]
+
+    assert "whatsapp_number" not in public_content()
+    assert client.put(settings, json={"whatsapp_enabled": True}).status_code == 422
+    assert client.put(settings, json={"whatsapp_number": "+234 800 000 1234"}).status_code == 200
+    assert "whatsapp_number" not in public_content()
+
+    response = client.put(settings, json={"whatsapp_number": "+234 800 000 1234", "whatsapp_enabled": True})
+    assert response.status_code == 200, response.text
+    assert public_content()["whatsapp_number"] == "2348000001234"
+    assert "whatsapp_enabled" not in public_content()
+
+    assert client.put("/api/v1/company/storefront-content", json={"heading": "Honor shop"}).status_code == 200
+    assert public_content()["whatsapp_number"] == "2348000001234"
+    assert client.put(settings, json={"whatsapp_number": "2348000001234"}).status_code == 200
+    assert "whatsapp_number" not in public_content()
+    assert public_content()["heading"] == "Honor shop"
+
+    client.post("/api/v1/auth/login", json={"email": "staff@example.test", "password": PASSWORD})
+    assert client.put(settings, json={"whatsapp_number": "2348000001234", "whatsapp_enabled": True}).status_code == 403
+

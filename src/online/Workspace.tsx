@@ -1113,6 +1113,10 @@ export default function Workspace({
               products={data.products}
               busy={busy}
               onProducts={() => go("Inventory")}
+              onWhatsAppSubmit={event => formAction(event, form => api.send("/company/storefront-whatsapp", {
+                whatsapp_number: form.get("whatsapp_number"),
+                whatsapp_enabled: form.has("whatsapp_enabled"),
+              }, "PUT"), "WhatsApp settings saved")}
               onSubmit={event => formAction(event, form => api.send("/company/storefront-content", {
                 heading: form.get("heading"),
                 introduction: form.get("introduction"),
