@@ -571,8 +571,18 @@ def create_app(settings=None, sessions=None, route_class=None):
         scope = Scope(db, request)
         scope.require("ADMIN")
         company = db.scalar(select(Company).where(Company.id == scope.company_id).with_for_update())
-        company.storefront_content = data.model_dump()
+        company.storefront_content = {**company.storefront_content, **data.model_dump()}
         inventory.audit(db, scope.company_id, scope.user.id, "storefront.content_updated")
+        db.commit()
+        return company_json(company)
+
+    @app.put("/api/v1/company/storefront-whatsapp")
+    def edit_storefront_whatsapp(data: S.StorefrontWhatsApp, request: Request, db: Db):
+        scope = Scope(db, request)
+        scope.require("ADMIN")
+        company = db.scalar(select(Company).where(Company.id == scope.company_id).with_for_update())
+        company.storefront_content = {**company.storefront_content, **data.model_dump()}
+        inventory.audit(db, scope.company_id, scope.user.id, "storefront.whatsapp_updated")
         db.commit()
         return company_json(company)
 
@@ -1108,10 +1118,13 @@ def create_app(settings=None, sessions=None, route_class=None):
         enabled = settings.payment_provider != "disabled" and (
             settings.payment_provider == "sandbox" or settings.merchant_company_id == company.id
         )
+        public_content = dict(company.storefront_content)
+        if not public_content.pop("whatsapp_enabled", False):
+            public_content.pop("whatsapp_number", None)
         return {
             "company": {
                 "name": company.name, "slug": company.slug, "currency": company.currency,
-                "storefront_content": company.storefront_content,
+                "storefront_content": public_content,
             },
             "products": result,
             "recommendations": catalogue_recommendations(db, company.id, result),

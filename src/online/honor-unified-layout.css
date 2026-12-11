@@ -191,6 +191,8 @@
 .honor-store-settings-form{padding:18px;display:grid;gap:16px}
 .honor-store-settings-form label{display:grid;gap:7px;font-size:11px;font-weight:650;color:#524d56}
 .honor-store-settings-form input,.honor-store-settings-form textarea{display:block;width:100%;font-size:12px}
+.honor-store-settings-form .honor-store-settings-checkbox{display:flex;align-items:center;gap:9px}
+.honor-store-settings-form .honor-store-settings-checkbox input{width:auto;margin:0}
 .honor-store-settings-form button{justify-self:start}
 .honor-store-settings-panel{padding:18px;margin-bottom:15px}
 .honor-store-settings-panel>button{margin-top:17px}

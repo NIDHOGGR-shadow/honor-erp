@@ -1,3 +1,4 @@
+import re
 from typing import Literal
 from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -91,6 +92,27 @@ class StorefrontContent(Input):
     heading: str = Field(default="Shop by category", min_length=2, max_length=120)
     introduction: str = Field(default="", max_length=500)
     collection_heading: str = Field(default="Collection locations", min_length=2, max_length=120)
+
+
+class StorefrontWhatsApp(Input):
+    whatsapp_number: str = Field(default="", max_length=32)
+    whatsapp_enabled: bool = False
+
+    @field_validator("whatsapp_number")
+    @classmethod
+    def international_number(cls, value: str) -> str:
+        if not value:
+            return ""
+        number = re.sub(r"[\s()-]", "", value).removeprefix("+")
+        if not re.fullmatch(r"[1-9][0-9]{7,14}", number):
+            raise ValueError("Enter a business WhatsApp number with its international country code")
+        return number
+
+    @model_validator(mode="after")
+    def number_required_to_enable(self):
+        if self.whatsapp_enabled and not self.whatsapp_number:
+            raise ValueError("Add a business WhatsApp number before enabling enquiries")
+        return self
 
 
 class ProductInput(Input):

@@ -37,10 +37,12 @@ test("store editor reflects only saved company data, not demonstration campaigns
   const html = renderToStaticMarkup(React.createElement(HonorOnlineStoreSettings, {
     company: { id: "test", slug: "honor", name: "HONOR", role: "ADMIN", currency: "NGN", timezone: "Africa/Lagos",
       storefront_content: { heading: "Actual owner heading", introduction: "Actual owner introduction" }},
-    products: [], busy: false, onProducts: () => {}, onSubmit: () => {}
+    products: [], busy: false, onProducts: () => {}, onSubmit: () => {}, onWhatsAppSubmit: () => {},
   }));
   assert.match(html, /Actual owner heading/);
   assert.match(html, /Actual owner introduction/);
+  assert.match(html, /Enable WhatsApp enquiries/);
+  assert.doesNotMatch(html, /name="whatsapp_enabled" checked/);
   assert.match(html, /not yet connected to the live backend/);
   assert.doesNotMatch(html, /Add test inventory|Sample campaign/);
 });
